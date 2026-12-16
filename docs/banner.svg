@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 200">
+<rect width="1080" height="200" rx="18" fill="#102442"/>
+<g fill="#79e5cb" font-family="monospace" font-size="18" letter-spacing="3"><text x="44" y="49">KUBECTL  /  FIELD GUIDE</text></g>
+<g font-family="Arial, sans-serif"><text x="40" y="114" font-weight="700" font-size="55" fill="white">Kubernetes Cheat Sheet</text>
+<text x="44" y="161" fill="#c6d6ee" font-size="22">Troubleshooting   /   Commands   /   Hands-on labs</text></g>
+<g fill="none" stroke="#5285e8" stroke-width="3"><path d="M804 50H930L998 148H858Z M804 50L998 148M930 50L858 148"/>
+<g fill="#102442" stroke="#79e5cb" stroke-width="5"><circle cx="804" cy="50" r="13"/><circle cx="930" cy="50" r="13"/><circle cx="998" cy="148" r="13"/><circle cx="858" cy="148" r="13"/></g></g></svg>

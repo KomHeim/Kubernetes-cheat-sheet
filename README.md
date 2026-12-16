@@ -1,10 +1,29 @@
 # Kubernetes Cheat Sheet
 
+![Kubernetes command field guide](docs/banner.svg)
+
+[![Commands](https://img.shields.io/badge/kubectl-106_commands-2756ad)](commands.md)
+[![Labs](https://img.shields.io/badge/labs-3-087362)](#practice)
+[![PDF](https://img.shields.io/badge/PDF-2_pages-2756ad)](docs/kubernetes.pdf)
+[![License](https://img.shields.io/badge/license-MIT-087362)](LICENSE)
+
+**[Command index](commands.md)** · **[Download PDF](https://github.com/KomHeim/Kubernetes-cheat-sheet/raw/refs/heads/main/docs/kubernetes.pdf)** · **[Download searchable HTML](https://github.com/KomHeim/Kubernetes-cheat-sheet/raw/refs/heads/main/docs/index.html)**
+
+Save the HTML file and open it in your browser to search by symptom, filter by topic and copy individual commands. It works offline.
+
 Find the right `kubectl` command by symptom. Each section shows what to check next.
 
 [Context](#context) · [Pods](#pods) · [Logs](#logs) · [Networking](#networking) · [Rollouts](#rollouts) · [Resources](#resources) · [Storage](#storage) · [RBAC](#rbac) · [YAML](#yaml) · [Output](#output)
 
-**Try it locally** → [Fix a Service with no backends](lab.md). A short exercise for kind or another disposable cluster.
+## Practice
+
+| Track | Command reference | Troubleshooting lab |
+| --- | --- | --- |
+| CKA | [Scheduling and cluster health](commands.md#cka) | [A Pod stuck in Pending](practice.md#scheduling) |
+| CKAD | [Workloads and probes](commands.md#ckad) | [A Service with no backends](lab.md) |
+| CKS | [Permissions and workload security](commands.md#cks) | [Missing log access](practice.md#log-access) |
+
+Use these as study exercises in a disposable local cluster. The tracks cover selected skills from each area.
 
 ## Start with the symptom
 

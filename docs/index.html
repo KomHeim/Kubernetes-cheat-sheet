@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kubernetes Cheat Sheet · kubectl reference</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#102442;font:16px/1.5 system-ui,sans-serif}
+main,header>div{max-width:980px;padding:24px;margin:auto}
+header{background:#102442;color:white}header a,small{color:#8cebd6}small{font: bold 13px monospace;letter-spacing:2px}
+nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap;font-size:14px}small{margin-right:auto}
+h1{font-size:clamp(29px,5vw,47px);letter-spacing:-.04em;margin:28px 0 12px}
+input{width:100%;font:inherit;padding:15px;border:0;border-radius:9px}
+button{color:#164783;background:white;border:1px solid #c9d6e8;border-radius:7px;cursor:pointer;font:600 14px system-ui;padding:9px 13px}
+button:hover{background:#e2ecfe}button[aria-pressed=true]{background:#2055ba;color:white;border-color:#2055ba}
+#filters{display:flex;flex-wrap:wrap;gap:7px}details{margin:18px 0;color:#455777}summary{cursor:pointer}
+article{background:white;border:1px solid #dfe6f0;margin:9px 0;padding:16px;border-radius:10px;display:grid;grid-template-columns:1fr auto;gap:6px 12px}
+article button{grid-area:1/2/3/3;align-self:center}code{font:14px/1.6 monospace;overflow-wrap:anywhere;color:#144d82}
+b{font-size:15px}span{font-size:12px;color:#087362;margin-right:10px}#count{font-weight:600}
+@media(max-width:580px){main,header>div{padding:16px}article{padding:12px}article button{grid-area:1/2}code{grid-column:1/-1}small{width:100%}}
+</style>
+<header><div>
+<nav><small>KUBECTL / FIELD GUIDE</small><a href="https://github.com/KomHeim/Kubernetes-cheat-sheet">GitHub ↗</a><a href="https://github.com/KomHeim/Kubernetes-cheat-sheet#practice">Labs</a><a id="pdf" href="kubernetes.pdf" download>PDF ↓</a></nav>
+<h1>Kubernetes Cheat Sheet</h1>
+<input type="search" aria-label="Search commands" placeholder="Search: CrashLoopBackOff, logs, RBAC…" id="search">
+</div></header>
+<main>
+<div id="filters" role="group" aria-label="Topics"></div>
+<details open><summary>Set your Bash variables first</summary>
+Use your own resource names. Check the current context before running commands.<br>
+<code>ns=default app=web pod=web-example container=nginx node=worker-1 claim=data job=check</code>
+</details>
+<p id="count" role="status"></p>
+<div id="results"></div>
+</main>
+<script>
+const rows=[
+  [
+    "Context",
+    "Confirm the target cluster",
+    "kubectl config current-context"
+  ],
+  [
+    "Context",
+    "List contexts and default namespaces",
+    "kubectl config get-contexts"
+  ],
+  [
+    "Context",
+    "List namespaces",
+    "kubectl get namespaces"
+  ],
+  [
+    "Context",
+    "Check client and server versions",
+    "kubectl version"
+  ],
+  [
+    "Context",
+    "Locate the control plane",
+    "kubectl cluster-info"
+  ],
+  [
+    "Context",
+    "List supported API versions",
+    "kubectl api-versions"
+  ],
+  [
+    "Context",
+    "Look up short names",
+    "kubectl api-resources"
+  ],
+  [
+    "Context",
+    "Find cluster-scoped resources",
+    "kubectl api-resources --namespaced=false"
+  ],
+  [
+    "Context",
+    "List resources supporting watch",
+    "kubectl api-resources --verbs=watch"
+  ],
+  [
+    "Context",
+    "Check the API server readiness endpoint",
+    "kubectl get --raw='/readyz?verbose'"
+  ],
+  [
+    "Pods",
+    "Find a missing Pod across namespaces",
+    "kubectl get pods -A -o wide"
+  ],
+  [
+    "Pods",
+    "Match the application label",
+    "kubectl -n \"$ns\" get pods -l \"app=$app\""
+  ],
+  [
+    "Pods",
+    "Inspect readiness and restart events · ImagePullBackOff",
+    "kubectl -n \"$ns\" describe pod \"$pod\""
+  ],
+  [
+    "Pods",
+    "Find Pending Pods",
+    "kubectl -n \"$ns\" get pods --field-selector=status.phase=Pending"
+  ],
+  [
+    "Pods",
+    "Find failed Pods",
+    "kubectl -n \"$ns\" get pods --field-selector=status.phase=Failed"
+  ],
+  [
+    "Pods",
+    "Find Pods without an app label",
+    "kubectl -n \"$ns\" get pods -l '!app'"
+  ],
+  [
+    "Pods",
+    "Watch Pod transitions",
+    "kubectl -n \"$ns\" get pods -w"
+  ],
+  [
+    "Pods",
+    "Follow warning events",
+    "kubectl -n \"$ns\" events --types=Warning --watch"
+  ],
+  [
+    "Pods",
+    "Isolate events for one Pod",
+    "kubectl -n \"$ns\" events --for \"pod/$pod\""
+  ],
+  [
+    "Pods",
+    "Show container names",
+    "kubectl -n \"$ns\" get pod \"$pod\" -o jsonpath='{.spec.containers[*].name}{\"\\n\"}'"
+  ],
+  [
+    "Pods",
+    "List init containers",
+    "kubectl -n \"$ns\" get pod \"$pod\" -o jsonpath='{.spec.initContainers[*].name}{\"\\n\"}'"
+  ],
+  [
+    "Pods",
+    "Check the last termination reason · OOMKilled",
+    "kubectl -n \"$ns\" get pod \"$pod\" -o jsonpath='{.status.containerStatuses[*].lastState.terminated.reason}{\"\\n\"}'"
+  ],
+  [
+    "Pods",
+    "Wait for readiness",
+    "kubectl -n \"$ns\" wait --for=condition=Ready \"pod/$pod\" --timeout=60s"
+  ],
+  [
+    "Pods",
+    "Find the owning controller",
+    "kubectl -n \"$ns\" get pod \"$pod\" -o jsonpath='{.metadata.ownerReferences[*].name}{\"\\n\"}'"
+  ],
+  [
+    "Logs",
+    "Read the previous instance · CrashLoopBackOff",
+    "kubectl -n \"$ns\" logs \"$pod\" -c \"$container\" --previous"
+  ],
+  [
+    "Logs",
+    "Follow the last 50 lines",
+    "kubectl -n \"$ns\" logs -f \"$pod\" -c \"$container\" --tail=50"
+  ],
+  [
+    "Logs",
+    "Correlate timestamps",
+    "kubectl -n \"$ns\" logs \"$pod\" -c \"$container\" --since=10m --timestamps"
+  ],
+  [
+    "Logs",
+    "Compare replicas",
+    "kubectl -n \"$ns\" logs -l \"app=$app\" --all-containers=true --prefix --tail=30"
+  ],
+  [
+    "Logs",
+    "Read a Job log",
+    "kubectl -n \"$ns\" logs \"job/$job\""
+  ],
+  [
+    "Logs",
+    "List recent events by creation time",
+    "kubectl -n \"$ns\" get events --sort-by=.metadata.creationTimestamp"
+  ],
+  [
+    "Networking",
+    "Check the Service selector · timeout",
+    "kubectl -n \"$ns\" get svc \"$app\" -o wide"
+  ],
+  [
+    "Networking",
+    "Check the target port",
+    "kubectl -n \"$ns\" describe svc \"$app\""
+  ],
+  [
+    "Networking",
+    "Compare labels and Pod IPs",
+    "kubectl -n \"$ns\" get pods --show-labels -o wide"
+  ],
+  [
+    "Networking",
+    "Inspect EndpointSlice readiness · no backends",
+    "kubectl -n \"$ns\" get endpointslices -l \"kubernetes.io/service-name=$app\" -o yaml"
+  ],
+  [
+    "Networking",
+    "List ingress routes",
+    "kubectl -n \"$ns\" get ingress -o wide"
+  ],
+  [
+    "Networking",
+    "Find available ingress classes",
+    "kubectl get ingressclass"
+  ],
+  [
+    "Networking",
+    "Review traffic isolation",
+    "kubectl -n \"$ns\" describe networkpolicy"
+  ],
+  [
+    "Networking",
+    "Locate the cluster DNS Service",
+    "kubectl -n kube-system get svc kube-dns"
+  ],
+  [
+    "Networking",
+    "Check DNS backends",
+    "kubectl -n kube-system get endpointslices -l kubernetes.io/service-name=kube-dns"
+  ],
+  [
+    "Networking",
+    "Open a local tunnel · stop with Ctrl+C",
+    "kubectl -n \"$ns\" port-forward \"svc/$app\" 8080:80"
+  ],
+  [
+    "Rollouts",
+    "Wait for deployment completion",
+    "kubectl -n \"$ns\" rollout status \"deployment/$app\" --timeout=90s"
+  ],
+  [
+    "Rollouts",
+    "Review retained revisions",
+    "kubectl -n \"$ns\" rollout history \"deployment/$app\""
+  ],
+  [
+    "Rollouts",
+    "Investigate stalled progress",
+    "kubectl -n \"$ns\" describe deployment \"$app\""
+  ],
+  [
+    "Rollouts",
+    "Order ReplicaSets by age",
+    "kubectl -n \"$ns\" get rs --sort-by=.metadata.creationTimestamp"
+  ],
+  [
+    "Rollouts",
+    "Compare desired and ready replicas",
+    "kubectl -n \"$ns\" get deploy,rs,po -o wide"
+  ],
+  [
+    "Rollouts",
+    "Inspect disruption budgets",
+    "kubectl -n \"$ns\" get pdb"
+  ],
+  [
+    "Rollouts",
+    "List autoscalers",
+    "kubectl -n \"$ns\" get hpa"
+  ],
+  [
+    "Rollouts",
+    "Check a StatefulSet rollout",
+    "kubectl -n \"$ns\" rollout status \"statefulset/$app\" --timeout=60s"
+  ],
+  [
+    "Rollouts",
+    "Find DaemonSets with missing replicas",
+    "kubectl get daemonsets -A"
+  ],
+  [
+    "Storage",
+    "List claims",
+    "kubectl -n \"$ns\" get pvc"
+  ],
+  [
+    "Storage",
+    "Check provisioning events",
+    "kubectl -n \"$ns\" describe pvc \"$claim\""
+  ],
+  [
+    "Storage",
+    "Check reclaim policies",
+    "kubectl get pv"
+  ],
+  [
+    "Storage",
+    "Inspect volume binding modes",
+    "kubectl get storageclass"
+  ],
+  [
+    "Storage",
+    "Find installed CSI drivers",
+    "kubectl get csidrivers"
+  ],
+  [
+    "Storage",
+    "Inspect volume attachments",
+    "kubectl get volumeattachments"
+  ],
+  [
+    "Storage",
+    "List claims mounted by a Pod",
+    "kubectl -n \"$ns\" get pod \"$pod\" -o jsonpath='{.spec.volumes[*].persistentVolumeClaim.claimName}{\"\\n\"}'"
+  ],
+  [
+    "CKA",
+    "Identify unhealthy nodes",
+    "kubectl get nodes -o wide"
+  ],
+  [
+    "CKA",
+    "Inspect node pressure and allocatable resources",
+    "kubectl describe node \"$node\""
+  ],
+  [
+    "CKA",
+    "Check scheduling taints",
+    "kubectl get node \"$node\" -o jsonpath='{.spec.taints}{\"\\n\"}'"
+  ],
+  [
+    "CKA",
+    "List Pods on a node",
+    "kubectl get pods -A --field-selector=\"spec.nodeName=$node\""
+  ],
+  [
+    "CKA",
+    "Check system components",
+    "kubectl -n kube-system get pods -o wide"
+  ],
+  [
+    "CKA",
+    "Review warning events cluster-wide",
+    "kubectl events -A --types=Warning"
+  ],
+  [
+    "CKA",
+    "Rank nodes by CPU",
+    "kubectl top nodes --sort-by=cpu"
+  ],
+  [
+    "CKA",
+    "Rank Pods by memory",
+    "kubectl top pods -A --sort-by=memory"
+  ],
+  [
+    "CKA",
+    "Inspect container pressure · OOMKilled",
+    "kubectl -n \"$ns\" top pod \"$pod\" --containers"
+  ],
+  [
+    "CKA",
+    "Check quota consumption",
+    "kubectl -n \"$ns\" describe resourcequota"
+  ],
+  [
+    "CKA",
+    "Find default resource limits",
+    "kubectl -n \"$ns\" describe limitrange"
+  ],
+  [
+    "CKA",
+    "Find node heartbeat leases",
+    "kubectl -n kube-node-lease get leases"
+  ],
+  [
+    "CKA",
+    "Review cluster API availability",
+    "kubectl get apiservices"
+  ],
+  [
+    "CKA",
+    "Inspect supported affinity rules",
+    "kubectl explain pod.spec.affinity"
+  ],
+  [
+    "CKA",
+    "Look up topology spread constraints",
+    "kubectl explain pod.spec.topologySpreadConstraints"
+  ],
+  [
+    "CKAD",
+    "Generate Deployment YAML",
+    "kubectl -n \"$ns\" create deployment demo --image=nginx:stable-alpine --dry-run=client -o yaml"
+  ],
+  [
+    "CKAD",
+    "Draft a one-shot Pod",
+    "kubectl -n \"$ns\" run ping --image=busybox:1.36 --restart=Never --dry-run=client -o yaml --command -- echo ok"
+  ],
+  [
+    "CKAD",
+    "Draft a ConfigMap",
+    "kubectl -n \"$ns\" create configmap settings --from-literal=MODE=test --dry-run=client -o yaml"
+  ],
+  [
+    "CKAD",
+    "Draft a Job",
+    "kubectl -n \"$ns\" create job check --image=busybox:1.36 --dry-run=client -o yaml -- date"
+  ],
+  [
+    "CKAD",
+    "Draft a scheduled Job",
+    "kubectl -n \"$ns\" create cronjob clock --image=busybox:1.36 --schedule='*/5 * * * *' --dry-run=client -o yaml -- date"
+  ],
+  [
+    "CKAD",
+    "Draft a ClusterIP Service",
+    "kubectl -n \"$ns\" create service clusterip web --tcp=80:8080 --dry-run=client -o yaml"
+  ],
+  [
+    "CKAD",
+    "Find suspended schedules",
+    "kubectl -n \"$ns\" get cronjobs"
+  ],
+  [
+    "CKAD",
+    "Inspect Job completions",
+    "kubectl -n \"$ns\" get jobs"
+  ],
+  [
+    "CKAD",
+    "Investigate Job retries",
+    "kubectl -n \"$ns\" describe job \"$job\""
+  ],
+  [
+    "CKAD",
+    "Wait for a Job to complete",
+    "kubectl -n \"$ns\" wait --for=condition=complete \"job/$job\" --timeout=60s"
+  ],
+  [
+    "CKAD",
+    "List ConfigMap names",
+    "kubectl -n \"$ns\" get configmaps -o name"
+  ],
+  [
+    "CKAD",
+    "Look up probe thresholds",
+    "kubectl explain pod.spec.containers.readinessProbe"
+  ],
+  [
+    "CKAD",
+    "Review startup probe fields",
+    "kubectl explain pod.spec.containers.startupProbe"
+  ],
+  [
+    "CKAD",
+    "Inspect lifecycle hooks",
+    "kubectl explain pod.spec.containers.lifecycle"
+  ],
+  [
+    "CKAD",
+    "Look up rolling update options",
+    "kubectl explain deployment.spec.strategy.rollingUpdate"
+  ],
+  [
+    "CKAD",
+    "Validate a local manifest on the server",
+    "kubectl -n \"$ns\" apply --dry-run=server -f demo.yaml"
+  ],
+  [
+    "CKAD",
+    "Preview changes to a manifest",
+    "kubectl -n \"$ns\" diff -f demo.yaml"
+  ],
+  [
+    "CKS",
+    "Confirm your current identity",
+    "kubectl auth whoami"
+  ],
+  [
+    "CKS",
+    "Check Pod list access · Forbidden",
+    "kubectl -n \"$ns\" auth can-i list pods"
+  ],
+  [
+    "CKS",
+    "Check log access · Forbidden",
+    "kubectl -n \"$ns\" auth can-i get pods --subresource=log"
+  ],
+  [
+    "CKS",
+    "Check Deployment patch permission",
+    "kubectl -n \"$ns\" auth can-i patch deployments.apps"
+  ],
+  [
+    "CKS",
+    "List effective namespace permissions",
+    "kubectl -n \"$ns\" auth can-i --list"
+  ],
+  [
+    "CKS",
+    "Review namespace bindings",
+    "kubectl -n \"$ns\" get rolebindings -o wide"
+  ],
+  [
+    "CKS",
+    "Review namespace roles",
+    "kubectl -n \"$ns\" describe roles"
+  ],
+  [
+    "CKS",
+    "Identify the Pod service account",
+    "kubectl -n \"$ns\" get pod \"$pod\" -o jsonpath='{.spec.serviceAccountName}{\"\\n\"}'"
+  ],
+  [
+    "CKS",
+    "List service accounts",
+    "kubectl -n \"$ns\" get serviceaccounts"
+  ],
+  [
+    "CKS",
+    "Check Pod Security Admission labels",
+    "kubectl get namespace \"$ns\" --show-labels"
+  ],
+  [
+    "CKS",
+    "Review Pod security settings",
+    "kubectl -n \"$ns\" get pod \"$pod\" -o jsonpath='{.spec.securityContext}{\"\\n\"}'"
+  ],
+  [
+    "CKS",
+    "Review per-container security settings",
+    "kubectl -n \"$ns\" get pod \"$pod\" -o jsonpath='{.spec.containers[*].securityContext}{\"\\n\"}'"
+  ],
+  [
+    "CKS",
+    "Compare running image IDs",
+    "kubectl -n \"$ns\" get pod \"$pod\" -o jsonpath='{.status.containerStatuses[*].imageID}{\"\\n\"}'"
+  ],
+  [
+    "CKS",
+    "Inspect resource isolation policy",
+    "kubectl -n \"$ns\" get networkpolicy -o yaml"
+  ],
+  [
+    "CKS",
+    "Look up seccomp profile options",
+    "kubectl explain pod.spec.securityContext.seccompProfile"
+  ],
+  [
+    "CKS",
+    "Inspect supported Linux capability fields",
+    "kubectl explain pod.spec.containers.securityContext.capabilities"
+  ],
+  [
+    "CKS",
+    "List validating admission policies",
+    "kubectl get validatingadmissionpolicies"
+  ],
+  [
+    "CKS",
+    "Review policy bindings",
+    "kubectl get validatingadmissionpolicybindings"
+  ]
+];
+const byId=id=>document.getElementById(id);
+if(location.protocol==='file:') byId('pdf').href='https://github.com/KomHeim/Kubernetes-cheat-sheet/raw/refs/heads/main/docs/kubernetes.pdf';
+const search=byId('search');
+let active='All';
+function element(tag,value){
+  const node=document.createElement(tag);
+  node.textContent=value;
+  return node;
+}
+for(const name of new Set(['All',...rows.map(row=>row[0])])){
+  const button=element('button',name);
+  button.onclick=()=>{active=name;render()};
+  byId('filters').append(button);
+}
+function render(){
+  const words=search.value.toLowerCase().trim().split(/\s+/);
+  const matches=rows.filter(row=>(active==='All'||active===row[0])&&
+    words.every(word=>row.join(' ').toLowerCase().includes(word)));
+  for(const button of byId('filters').children)
+    button.setAttribute('aria-pressed',String(active===button.textContent));
+  byId('count').textContent=matches.length?matches.length+(matches.length===1?' command':' commands'):'No matches. Clear your search or select All.';
+  byId('results').replaceChildren();
+  for(const [group,task,command] of matches){
+    const item=document.createElement('article');
+    const label=element('b',task);
+    label.prepend(element('span',group));
+    const code=element('code',command);
+    const copy=element('button','Copy');
+    copy.setAttribute('aria-label','Copy: '+task);
+    copy.onclick=async()=>{
+      try{
+        await navigator.clipboard.writeText(command);
+        copy.textContent='Copied';
+      }catch{
+        const range=document.createRange();
+        range.selectNodeContents(code);
+        const selection=getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        copy.textContent='Selected';
+      }
+      setTimeout(()=>copy.textContent='Copy',1800);
+    };
+    item.append(label,code,copy);
+    byId('results').append(item);
+  }
+}
+search.oninput=render;
+render();
+</script>
+</html>
