@@ -15,6 +15,8 @@ Find the right `kubectl` command by symptom. Each section shows what to check ne
 
 [Context](#context) · [Pods](#pods) · [Logs](#logs) · [Networking](#networking) · [Rollouts](#rollouts) · [Resources](#resources) · [Storage](#storage) · [RBAC](#rbac) · [YAML](#yaml) · [Output](#output)
 
+[Study guides](#study-guides) · [KCNA](#kcna) · [KCSA](#kcsa) · [CKNE](#ckne)
+
 ## Practice
 
 | Track | Command reference | Troubleshooting lab |
@@ -218,5 +220,60 @@ kubectl -n "$ns" get deploy -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}
 # Find available resource names and short forms
 kubectl api-resources --namespaced=true
 ```
+
+## Study guides
+
+[KCNA](#kcna) · [KCSA](#kcsa) · [CKNE](#ckne) · [CNCF exam curricula](https://github.com/cncf/curriculum)
+
+### KCNA
+
+**Kubernetes and Cloud Native Associate**
+
+Trace a Deployment from the API server to a running container. Identify the controller that maintains replicas, the scheduler that chooses a node and the kubelet that starts the workload through the container runtime.
+
+[CNCF exam guide](https://www.cncf.io/training/certification/kcna/) · [Learn Kubernetes basics](https://kubernetes.io/docs/tutorials/kubernetes-basics/) · [Cluster components](https://kubernetes.io/docs/concepts/overview/components/) · [Cloud native glossary](https://glossary.cncf.io/)
+
+**Lab** · [Explain why a Pod stays Pending](practice.md#scheduling)
+
+<details>
+<summary>Why can a replacement Pod appear after a Pod is deleted?</summary>
+
+A ReplicaSet compares the desired replica count with the Pods it manages. If the count falls short, it requests a new Pod. The replacement gets a new identity.
+
+</details>
+
+### KCSA
+
+**Kubernetes and Cloud Security Associate**
+
+Separate identity, permissions and admission checks. Trace a request from a service account to a RoleBinding, then compare the Baseline and Restricted Pod Security Standards.
+
+[CNCF exam guide](https://www.cncf.io/training/certification/kcsa/) · [RBAC good practices](https://kubernetes.io/docs/concepts/security/rbac-good-practices/) · [Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/) · [Security checklist](https://kubernetes.io/docs/concepts/security/security-checklist/)
+
+**Lab** · [Diagnose missing log access](practice.md#log-access)
+
+<details>
+<summary>Why can a reader list Pods but get Forbidden when requesting logs?</summary>
+
+The API checks access to pods/log separately. Check the get verb on that subresource in the target namespace before changing any roles.
+
+</details>
+
+### CKNE
+
+**Certified Kubernetes Network Engineer**
+
+Trace a request from a client Pod through DNS and a Service to a ready backend. Check the Service selector, EndpointSlice addresses and target port. Then inspect client egress and server ingress policies.
+
+[CNCF exam guide](https://www.cncf.io/training/certification/ckne/) · [Debug DNS resolution](https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/) · [Debug Services](https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/) · [Network policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
+
+**Lab** · [Repair a Service with no backends](lab.md)
+
+<details>
+<summary>Why can port-forward work while an in-cluster request times out?</summary>
+
+The tunnel reaches a selected Pod through the API server. Test from the affected client to exercise cluster DNS, the Service IP and the network policies on the actual path.
+
+</details>
 
 [Back to top](#kubernetes-cheat-sheet) · [kubectl reference](https://kubernetes.io/docs/reference/kubectl/quick-reference/) · [Debug Services](https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/) · [Log options](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_logs/)

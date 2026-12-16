@@ -17,6 +17,7 @@ article{background:white;border:1px solid #dfe6f0;margin:9px 0;padding:16px;bord
 article button{grid-area:1/2/3/3;align-self:center}code{font:14px/1.6 monospace;overflow-wrap:anywhere;color:#144d82}
 b{font-size:15px}span{font-size:12px;color:#087362;margin-right:10px}#count{font-weight:600}
 @media(max-width:580px){main,header>div{padding:16px}article{padding:12px}article button{grid-area:1/2}code{grid-column:1/-1}small{width:100%}}
+#study{margin:20px 0;padding:16px;background:white;border-radius:10px}#study a{color:#164783}#study details{margin:10px 0 0}#study summary{color:#102442}
 </style>
 <header><div>
 <nav><small>KUBECTL / FIELD GUIDE</small><a href="https://github.com/KomHeim/Kubernetes-cheat-sheet">GitHub ↗</a><a href="https://github.com/KomHeim/Kubernetes-cheat-sheet#practice">Labs</a><a id="pdf" href="kubernetes.pdf" download>PDF ↓</a></nav>
@@ -25,6 +26,23 @@ b{font-size:15px}span{font-size:12px;color:#087362;margin-right:10px}#count{font
 </div></header>
 <main>
 <div id="filters" role="group" aria-label="Topics"></div>
+<section id="study"><strong>Study guides</strong> · <a href="https://github.com/cncf/curriculum">CNCF exam curricula</a>
+<details id="kcna"><summary><b>KCNA</b> · Kubernetes and Cloud Native Associate</summary>
+<p>Trace a Deployment from the API server to a running container. Identify the controller that maintains replicas, the scheduler that chooses a node and the kubelet that starts the workload through the container runtime.</p>
+<ul><li><a href="https://www.cncf.io/training/certification/kcna/">CNCF exam guide</a></li><li><a href="https://kubernetes.io/docs/tutorials/kubernetes-basics/">Learn Kubernetes basics</a></li><li><a href="https://kubernetes.io/docs/concepts/overview/components/">Cluster components</a></li><li><a href="https://glossary.cncf.io/">Cloud native glossary</a></li></ul>
+<a href="https://github.com/KomHeim/Kubernetes-cheat-sheet/blob/main/practice.md#scheduling">Lab · Explain why a Pod stays Pending</a>
+<details><summary>Why can a replacement Pod appear after a Pod is deleted?</summary><p>A ReplicaSet compares the desired replica count with the Pods it manages. If the count falls short, it requests a new Pod. The replacement gets a new identity.</p></details></details>
+<details id="kcsa"><summary><b>KCSA</b> · Kubernetes and Cloud Security Associate</summary>
+<p>Separate identity, permissions and admission checks. Trace a request from a service account to a RoleBinding, then compare the Baseline and Restricted Pod Security Standards.</p>
+<ul><li><a href="https://www.cncf.io/training/certification/kcsa/">CNCF exam guide</a></li><li><a href="https://kubernetes.io/docs/concepts/security/rbac-good-practices/">RBAC good practices</a></li><li><a href="https://kubernetes.io/docs/concepts/security/pod-security-standards/">Pod Security Standards</a></li><li><a href="https://kubernetes.io/docs/concepts/security/security-checklist/">Security checklist</a></li></ul>
+<a href="https://github.com/KomHeim/Kubernetes-cheat-sheet/blob/main/practice.md#log-access">Lab · Diagnose missing log access</a>
+<details><summary>Why can a reader list Pods but get Forbidden when requesting logs?</summary><p>The API checks access to pods/log separately. Check the get verb on that subresource in the target namespace before changing any roles.</p></details></details>
+<details id="ckne"><summary><b>CKNE</b> · Certified Kubernetes Network Engineer</summary>
+<p>Trace a request from a client Pod through DNS and a Service to a ready backend. Check the Service selector, EndpointSlice addresses and target port. Then inspect client egress and server ingress policies.</p>
+<ul><li><a href="https://www.cncf.io/training/certification/ckne/">CNCF exam guide</a></li><li><a href="https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/">Debug DNS resolution</a></li><li><a href="https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/">Debug Services</a></li><li><a href="https://kubernetes.io/docs/concepts/services-networking/network-policies/">Network policies</a></li></ul>
+<a href="https://github.com/KomHeim/Kubernetes-cheat-sheet/blob/main/lab.md">Lab · Repair a Service with no backends</a>
+<details><summary>Why can port-forward work while an in-cluster request times out?</summary><p>The tunnel reaches a selected Pod through the API server. Test from the affected client to exercise cluster DNS, the Service IP and the network policies on the actual path.</p></details></details>
+</section>
 <details open><summary>Set your Bash variables first</summary>
 Use your own resource names. Check the current context before running commands.<br>
 <code>ns=default app=web pod=web-example container=nginx node=worker-1 claim=data job=check</code>
